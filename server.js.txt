@@ -1,0 +1,220 @@
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const sqlite3 = require('sqlite3').verbose();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Base de datos SQLite
+const db = new sqlite3.Database(':memory:'); // Usamos memoria para prueba, luego cambiamos a archivo
+
+// Inicializar base de datos
+db.serialize(() => {
+  // Tabla de empleados
+  db.run(`CREATE TABLE IF NOT EXISTS employees (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    document TEXT UNIQUE NOT NULL,
+    social_security TEXT UNIQUE NOT NULL,
+    sector TEXT NOT NULL,
+    username TEXT UNIQUE NOT NULL,
+    pin TEXT NOT NULL,
+    avatar TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  // Tabla de registros horarios
+  db.run(`CREATE TABLE IF NOT EXISTS time_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    employee_id INTEGER,
+    date TEXT NOT NULL,
+    clock_in TEXT,
+    smoke_pause_start TEXT,
+    smoke_pause_end TEXT,
+    lunch_pause_start TEXT,
+    lunch_pause_end TEXT,
+    clock_out TEXT,
+    location_lat REAL,
+    location_lng REAL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees (id)
+  )`);
+
+  // Insertar admin y empleados de ejemplo
+  const initialData = [
+    ['Administrador', 'ADMIN001', 'ADMINSS001', 'admin', 'admin', 'Apolo13', 'AD'],
+    ['María González', '12345678A', '281234567890', 'cocina', 'mgonzalez', '1234', 'MG'],
+    ['Carlos López', '87654321B', '289876543210', 'sala', 'clopez', '5678', 'CL'],
+    ['Ana Martínez', '11223344C', '281122334455', 'office', 'amartinez', '9012', 'AM'],
+    ['Roberto Sánchez', '44332211D', '284433221166', 'limpieza', 'rsanchez', '3456', 'RS']
+  ];
+
+  const insertEmployee = db.prepare(`INSERT OR IGNORE INTO employees 
+    (name, document, social_security, sector, username, pin, avatar) 
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
+
+  initialData.forEach(emp => {
+    insertEmployee.run(emp);
+  });
+
+  insertEmployee.finalize();
+});
+
+// Rutas de API simples pero funcionales
+
+// Login
+app.post('/api/auth/login', (req, res) => {
+  const { username, password, pin } = req.body;
+
+  db.get("SELECT * FROM employees WHERE username = ?", [username], (err, employee) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error de base de datos' });
+    }
+
+    if (!employee) {
+      return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+
+    // Verificar admin
+    if (username === 'admin') {
+      if (password === 'Apolo13') {
+        return res.json({
+          success: true,
+          user: {
+            id: employee.id,
+            name: employee.name,
+            username: employee.username,
+            isAdmin: true,
+            avatar: employee.avatar
+          }
+        });
+      } else {
+        return res.status(401).json({ error: 'Credenciales inválidas' });
+      }
+    }
+
+    // Verificar empleado
+    if (pin === employee.pin) {
+      return res.json({
+        success: true,
+        user: {
+          id: employee.id,
+          name: employee.name,
+          username: employee.username,
+          sector: employee.sector,
+          isAdmin: false,
+          avatar: employee.avatar
+        }
+      });
+    } else {
+      return res.status(401).json({ error: 'PIN inválido' });
+    }
+  });
+});
+
+// Obtener empleados
+app.get('/api/employees', (req, res) => {
+  db.all("SELECT * FROM employees ORDER BY name", (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error de base de datos' });
+    }
+    res.json(rows);
+  });
+});
+
+// Registrar fichaje
+app.post('/api/records/clock', (req, res) => {
+  const { employeeId, type } = req.body;
+  const now = new Date();
+  const date = now.toISOString().split('T')[0];
+  const time = now.toTimeString().split(' ')[0];
+
+  const typeMap = {
+    'in': 'clock_in',
+    'smoke_start': 'smoke_pause_start', 
+    'lunch_start': 'lunch_pause_start',
+    'out': 'clock_out'
+  };
+
+  const field = typeMap[type];
+  if (!field) {
+    return res.status(400).json({ error: 'Tipo inválido' });
+  }
+
+  // Buscar o crear registro del día
+  db.get(
+    "SELECT * FROM time_records WHERE employee_id = ? AND date = ?",
+    [employeeId, date],
+    (err, record) => {
+      if (err) {
+        return res.status(500).json({ error: 'Error de base de datos' });
+      }
+
+      if (!record) {
+        // Nuevo registro
+        db.run(
+          `INSERT INTO time_records (employee_id, date, ${field}) VALUES (?, ?, ?)`,
+          [employeeId, date, time],
+          function(err) {
+            if (err) {
+              return res.status(500).json({ error: 'Error de base de datos' });
+            }
+            res.json({ success: true, message: 'Registro guardado' });
+          }
+        );
+      } else {
+        // Actualizar registro existente
+        db.run(
+          `UPDATE time_records SET ${field} = ? WHERE id = ?`,
+          [time, record.id],
+          function(err) {
+            if (err) {
+              return res.status(500).json({ error: 'Error de base de datos' });
+            }
+            res.json({ success: true, message: 'Registro actualizado' });
+          }
+        );
+      }
+    }
+  );
+});
+
+// Obtener registros
+app.get('/api/records', (req, res) => {
+  db.all(`
+    SELECT tr.*, e.name as employee_name, e.sector 
+    FROM time_records tr 
+    JOIN employees e ON tr.employee_id = e.id 
+    ORDER BY tr.date DESC, tr.clock_in DESC
+    LIMIT 50
+  `, (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error de base de datos' });
+    }
+    res.json(rows);
+  });
+});
+
+// Ruta principal - servir el frontend
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Iniciar servidor
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🚀 Servidor ejecutándose en puerto ${PORT}`);
+  console.log(`📊 Sistema de Control Horario activo`);
+});
+
+// Manejo graceful de shutdown
+process.on('SIGTERM', () => {
+  console.log('Recibido SIGTERM, cerrando servidor...');
+  db.close();
+  process.exit(0);
+});

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Horario - La Lumbre de Rivas SL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Todos los estilos CSS que teníamos antes */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --cocina: #e74c3c;
+            --sala: #3498db;
+            --office: #2ecc71;
+            --limpieza: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 24px;
+        }
+        
+        .logo h1 {
+            font-size: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Login Section */
+        .login-section {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .pin-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .pin-inputs input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-info {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        /* Dashboard */
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .sector-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .sector-filter {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .sector-filter.active {
+            color: white;
+        }
+        
+        .sector-cocina.active {
+            background-color: var(--cocina);
+        }
+        
+        .sector-sala.active {
+            background-color: var(--sala);
+        }
+        
+        .sector-office.active {
+            background-color: var(--office);
+        }
+        
+        .sector-limpieza.active {
+            background-color: var(--limpieza);
+        }
+        
+        .clock-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .current-time {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .current-date {
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+        
+        .clock-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-clock {
+            padding: 15px 25px;
+            font-size: 16px;
+            border-radius: 50px;
+            min-width: 150px;
+        }
+        
+        .btn-clock-in {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-clock-pause-smoke {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-clock-pause-lunch {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-clock-out {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .employee-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .employee-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .employee-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .employee-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .employee-info h3 {
+            margin-bottom: 5px;
+        }
+        
+        .employee-sector {
+            font-size: 14px;
+            padding: 3px 10px;
+            border-radius: 15px;
+            color: white;
+            display: inline-block;
+        }
+        
+        .sector-cocina {
+            background-color: var(--cocina);
+        }
+        
+        .sector-sala {
+            background-color: var(--sala);
+        }
+        
+        .sector-office {
+            background-color: var(--office);
+        }
+        
+        .sector-limpieza {
+            background-color: var(--limpieza);
+        }
+        
+        .employee-status {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .status-active {
+            background-color: var(--success);
+        }
+        
+        .status-inactive {
+            background-color: #95a5a6;
+        }
+        
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .admin-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .admin-tab.active {
+            border-bottom: 3px solid var(--secondary);
+            font-weight: 600;
+        }
+        
+        .admin-content {
+            display: none;
+        }
+        
+        .admin-content.active {
+            display: block;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .employees-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-clock {
+                padding: 12px 20px;
+                font-size: 14px;
+                min-width: 130px;
+            }
+            
+            .current-time {
+                font-size: 28px;
+            }
+            
+            .clock-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .admin-tabs {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+        }
+        
+        .notification.success {
+            background-color: var(--success);
+        }
+        
+        .notification.error {
+            background-color: var(--danger);
+        }
+        
+        .notification.warning {
+            background-color: var(--warning);
+        }
+        
+        /* Mostrar/ocultar secciones */
+        .show {
+            display: block !important;
+        }
+        
+        .hide {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-clock"></i>
+                    <h1>Control Horario - La Lumbre de Rivas SL</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">US</div>
+                    <span id="userName">Usuario</span>
+                    <button class="btn btn-danger btn-sm" id="logoutBtn">Cerrar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Login Section -->
+        <section class="login-section show" id="loginSection">
+            <h2 class="login-title">Iniciar Sesión</h2>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" placeholder="Ingresa tu usuario" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña (admin) / PIN (empleados)</label>
+                    <input type="password" id="password" placeholder="Contraseña o PIN" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Acceder</button>
+            </form>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <h4>Credenciales de prueba:</h4>
+                <p><strong>Admin:</strong> usuario: admin, contraseña: Apolo13</p>
+                <p><strong>Empleado:</strong> usuario: mgonzalez, PIN: 1234</p>
+            </div>
+        </section>
+        
+        <!-- Dashboard Empleados -->
+        <section class="dashboard hide" id="dashboard">
+            <div class="dashboard-header">
+                <h2>Control de Asistencia</h2>
+                <div class="sector-filters">
+                    <div class="sector-filter sector-cocina active">Cocina</div>
+                    <div class="sector-filter sector-sala active">Sala</div>
+                    <div class="sector-filter sector-office active">Office</div>
+                    <div class="sector-filter sector-limpieza active">Limpieza</div>
+                </div>
+            </div>
+            
+            <div class="clock-section">
+                <div class="current-time" id="currentTime">--:--:--</div>
+                <div class="current-date" id="currentDate">---</div>
+                <div class="clock-actions">
+                    <button class="btn btn-clock btn-clock-in" id="clockInBtn">Entrada</button>
+                    <button class="btn btn-clock btn-clock-pause-smoke" id="pauseSmokeBtn">Pausa Fumar</button>
+                    <button class="btn btn-clock btn-clock-pause-lunch" id="pauseLunchBtn">Pausa Comida</button>
+                    <button class="btn btn-clock btn-clock-out" id="clockOutBtn">Salida</button>
+                </div>
+            </div>
+            
+            <div class="employees-grid" id="employeesGrid">
+                <!-- Los empleados se cargan dinámicamente -->
+            </div>
+        </section>
+        
+        <!-- Panel Administración -->
+        <section class="admin-panel hide" id="adminPanel">
+            <h2>Panel de Administración</h2>
+            <div class="admin-tabs">
+                <div class="admin-tab active" data-tab="employees">Gestión de Empleados</div>
+                <div class="admin-tab" data-tab="records">Registros Horarios</div>
+            </div>
+            
+            <div class="admin-content active" id="employeesContent">
+                <div class="form-group">
+                    <button class="btn btn-success" id="addEmployeeBtn">Agregar Empleado</button>
+                </div>
+                <div class="table-container">
+                    <table id="employeesTable">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Documento</th>
+                                <th>Seguridad Social</th>
+                                <th>Sector</th>
+                                <th>Usuario</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTableBody">
+                            <!-- Datos de empleados -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="admin-content" id="recordsContent">
+                <div class="table-container">
+                    <table id="recordsTable">
+                        <thead>
+                            <tr>
+                                <th>Empleado</th>
+                                <th>Fecha</th>
+                                <th>Entrada</th>
+                                <th>Salida</th>
+                                <th>Horas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <!-- Registros horarios -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Notificación -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Estado de la aplicación
+        let currentUser = null;
+        let employees = [];
+        let timeRecords = [];
+
+        // Elementos DOM
+        const loginSection = document.getElementById('loginSection');
+        const dashboard = document.getElementById('dashboard');
+        const adminPanel = document.getElementById('adminPanel');
+        const employeesGrid = document.getElementById('employeesGrid');
+        const employeesTableBody = document.getElementById('employeesTableBody');
+        const recordsTableBody = document.getElementById('recordsTableBody');
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Login
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Botones de fichaje
+            document.getElementById('clockInBtn').addEventListener('click', () => registerClock('in'));
+            document.getElementById('pauseSmokeBtn').addEventListener('click', () => registerClock('smoke_start'));
+            document.getElementById('pauseLunchBtn').addEventListener('click', () => registerClock('lunch_start'));
+            document.getElementById('clockOutBtn').addEventListener('click', () => registerClock('out'));
+            
+            // Tabs admin
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchAdminTab(tabName);
+                });
+            });
+        }
+
+        // Actualizar hora y fecha
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('es-ES');
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('es-ES', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Mostrar notificación
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 4000);
+        }
+
+        // Manejar login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, pin: password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentUser = data.user;
+                    document.getElementById('userName').textContent = currentUser.name;
+                    document.getElementById('userAvatar').textContent = currentUser.avatar;
+                    
+                    showNotification(`Bienvenido/a ${currentUser.name}`, 'success');
+                    
+                    if (currentUser.isAdmin) {
+                        showAdminPanel();
+                        loadAdminData();
+                    } else {
+                        showDashboard();
+                        loadEmployeeData();
+                    }
+                } else {
+                    showNotification(data.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Error de conexión con el servidor', 'error');
+                console.error('Login error:', error);
+            }
+        }
+
+        // Cerrar sesión
+        function handleLogout() {
+            currentUser = null;
+            showLogin();
+            showNotification('Sesión cerrada', 'success');
+        }
+
+        // Navegación entre vistas
+        function showLogin() {
+            loginSection.classList.remove('hide');
+            loginSection.classList.add('show');
+            dashboard.classList.remove('show');
+            dashboard.classList.add('hide');
+            adminPanel.classList.remove('show');
+            adminPanel.classList.add('hide');
+        }
+
+        function showDashboard() {
+            loginSection.classList.remove('show');
+            loginSection.classList.add('hide');
+            dashboard.classList.remove('hide');
+            dashboard.classList.add('show');
+            adminPanel.classList.remove('show');
+            adminPanel.classList.add('hide');
+        }
+
+        function showAdminPanel() {
+            loginSection.classList.remove('show');
+            loginSection.classList.add('hide');
+            dashboard.classList.remove('show');
+            dashboard.classList.add('hide');
+            adminPanel.classList.remove('hide');
+            adminPanel.classList.add('show');
+        }
+
+        // Registrar fichaje
+        async function registerClock(type) {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch('/api/records/clock', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        employeeId: currentUser.id,
+                        type: type
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const actionNames = {
+                        'in': 'Entrada',
+                        'smoke_start': 'Pausa para fumar',
+                        'lunch_start': 'Pausa para comida', 
+                        'out': 'Salida'
+                    };
+                    showNotification(`${actionNames[type]} registrada correctamente`, 'success');
+                } else {
+                    showNotification(data.error, 'error');
+                }
+            } catch (error) {
+                showNotification('Error al registrar el fichaje', 'error');
+            }
+        }
+
+        // Cargar datos para empleados
+        async function loadEmployeeData() {
+            try {
+                const response = await fetch('/api/employees');
+                employees = await response.json();
+                renderEmployeesGrid();
+            } catch (error) {
+                showNotification('Error cargando datos de empleados', 'error');
+            }
+        }
+
+        // Cargar datos para admin
+        async function loadAdminData() {
+            try {
+                const [employeesResponse, recordsResponse] = await Promise.all([
+                    fetch('/api/employees'),
+                    fetch('/api/records')
+                ]);
+                
+                employees = await employeesResponse.json();
+                timeRecords = await recordsResponse.json();
+                
+                renderEmployeesTable();
+                renderRecordsTable();
+            } catch (error) {
+                showNotification('Error cargando datos administrativos', 'error');
+            }
+        }
+
+        // Renderizar grid de empleados
+        function renderEmployeesGrid() {
+            employeesGrid.innerHTML = '';
+            
+            employees.forEach(employee => {
+                if (employee.username === 'admin') return;
+                
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                card.setAttribute('data-sector', employee.sector);
+                
+                card.innerHTML = `
+                    <div class="employee-header">
+                        <div class="employee-avatar sector-${employee.sector}">
+                            ${employee.avatar}
+                        </div>
+                        <div class="employee-info">
+                            <h3>${employee.name}</h3>
+                            <span class="employee-sector sector-${employee.sector}">
+                                ${employee.sector.charAt(0).toUpperCase() + employee.sector.slice(1)}
+                            </span>
+                        </div>
+                    </div>
+                    <p><strong>Usuario:</strong> ${employee.username}</p>
+                    <div class="employee-status">
+                        <div class="status-indicator">
+                            <div class="status-dot status-active"></div>
+                            <span>Activo</span>
+                        </div>
+                    </div>
+                `;
+                
+                employeesGrid.appendChild(card);
+            });
+        }
+
+        // Renderizar tabla de empleados
+        function renderEmployeesTable() {
+            employeesTableBody.innerHTML = '';
+            
+            employees.forEach(employee => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${employee.name}</td>
+                    <td>${employee.document}</td>
+                    <td>${employee.social_security}</td>
+                    <td>${employee.sector}</td>
+                    <td>${employee.username}</td>
+                `;
+                employeesTableBody.appendChild(row);
+            });
+        }
+
+        // Renderizar tabla de registros
+        function renderRecordsTable() {
+            recordsTableBody.innerHTML = '';
+            
+            timeRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.employee_name}</td>
+                    <td>${record.date}</td>
+                    <td>${record.clock_in || '-'}</td>
+                    <td>${record.clock_out || '-'}</td>
+                    <td>${calculateWorkedHours(record)}</td>
+                `;
+                recordsTableBody.appendChild(row);
+            });
+        }
+
+        // Calcular horas trabajadas
+        function calculateWorkedHours(record) {
+            if (!record.clock_in || !record.clock_out) return '-';
+            
+            const [inHours, inMinutes] = record.clock_in.split(':').map(Number);
+            const [outHours, outMinutes] = record.clock_out.split(':').map(Number);
+            
+            let totalMinutes = (outHours * 60 + outMinutes) - (inHours * 60 + inMinutes);
+            
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            
+            return `${hours}h ${minutes}m`;
+        }
+
+        // Cambiar tabs en admin
+        function switchAdminTab(tabName) {
+            // Actualizar tabs activos
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            // Mostrar contenido correspondiente
+            document.querySelectorAll('.admin-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}Content`).classList.add('active');
+        }
+
+        // Filtros por sector
+        document.querySelectorAll('.sector-filter').forEach(filter => {
+            filter.addEventListener('click', function() {
+                this.classList.toggle('active');
+                
+                const sector = this.classList[1].replace('sector-', '');
+                const employeeCards = document.querySelectorAll('.employee-card');
+                
+                employeeCards.forEach(card => {
+                    if (card.dataset.sector === sector) {
+                        card.style.display = this.classList.contains('active') ? 'block' : 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
